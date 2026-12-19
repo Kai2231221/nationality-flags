@@ -39,6 +39,22 @@ ships with:
   custom font mapping those codepoints to flag textures — if you already have the pack
   that produced your screenshot, this mode is what feeds it the right character.
 
+## Real flag icons: `display.mode: PACK` (new)
+
+`NationalityFlagsPack.zip` is a small resource pack with 92 flag icons (all of Europe plus
+the major countries elsewhere). Flags are drawn as simple 36x24 images, so complex ones
+(coats of arms, Arabic script) are simplified.
+
+1. Host the zip at a public URL and put it in `server.properties`:
+   `resource-pack=<url>`, `resource-pack-sha1=<sha1 of the zip>`, `require-resource-pack=true`.
+2. Set `display.mode: PACK` in `plugins/NationalityFlags/config.yml`, then `/nationalityflags reload`.
+3. Use `%nationalityflag_flag%` in TAB as before. Countries the pack lacks fall back to the `[XX]` text tag.
+
+The pack uses private-use characters U+E800 and up (one per country, alphabetical). The same
+list lives in `FlagUtil.PACK_CODES`; if you add flags to the pack, keep both in sync.
+`%nationalityflag_flagchar%` returns the raw character if you want to colour/format it yourself
+(only `&f`/white shows the image untinted).
+
 ## How it decides a country
 
 - On join, grabs the player's IP, skips it if it's a loopback/LAN address (configurable).

@@ -23,11 +23,16 @@ display:
   #          maps flag codepoints to custom textures (this is how packs like the one
   #          in your screenshot do it). Bedrock players via Geyser generally do see
   #          real flag emoji.
+  # PACK  -> real flag icons, drawn by the NationalityFlags resource pack (flags-pack zip).
+  #          Needs the pack set as your server resource pack. Countries the pack lacks
+  #          fall back to the TEXT format below.
   # NONE  -> placeholders return country name/code only, no inline tag (useful if
   #          you're building your own format string in TAB/Deluxe).
   mode: TEXT
   text-format: "&7[&b%code%&7]"
   emoji-format: "%emoji%"
+  # &f keeps the flag image un-tinted (colour codes tint font images). Don't remove it.
+  pack-format: "&f%flagchar%&r"
 
 # Only turn this on if you do NOT already have a nametag/tab-list plugin (TAB,
 # NametagEdit, etc). If you do, use the PlaceholderAPI placeholders instead and add

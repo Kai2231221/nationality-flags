@@ -138,14 +138,10 @@ public final class PlayerConnectionListener implements Listener {
             return;
         }
         String mode = plugin.getConfig().getString("display.mode", "TEXT");
-        String tag;
         if ("NONE".equalsIgnoreCase(mode)) {
             return;
-        } else if ("EMOJI".equalsIgnoreCase(mode)) {
-            tag = FlagUtil.format(plugin.getConfig().getString("display.emoji-format", "%emoji%"), info);
-        } else {
-            tag = FlagUtil.format(plugin.getConfig().getString("display.text-format", "&7[&b%code%&7]"), info);
         }
+        String tag = FlagUtil.render(plugin.getConfig(), info);
         Component tagComponent = LegacyComponentSerializer.legacyAmpersand().deserialize(tag);
 
         if (plugin.getConfig().getBoolean("standalone.apply-tablist", true)) {

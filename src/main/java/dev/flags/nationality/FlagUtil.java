@@ -27,8 +27,63 @@ public final class FlagUtil {
         return new String(Character.toChars(first)) + new String(Character.toChars(second));
     }
 
+
     /**
-     * Replaces %code%, %country% and %emoji% in a format template.
+     * Country codes that have an icon in the NationalityFlags resource pack, in the SAME
+     * (alphabetical) order the pack's font file uses. The Nth code maps to U+E800 + N.
+     * If you edit the pack, keep this list and assets/minecraft/font/default.json in sync.
+     */
+    private static final String PACK_CODES =
+            "AD,AE,AL,AM,AR,AT,AU,AZ,BA,BD,BE,BG," +
+            "BR,BY,CA,CH,CL,CN,CO,CY,CZ,DE,DK,DZ," +
+            "EE,EG,ES,FI,FO,FR,GB,GE,GI,GR,HK,HR," +
+            "HU,ID,IE,IL,IN,IQ,IR,IS,IT,JP,KE,KR," +
+            "KW,KZ,LI,LT,LU,LV,MA,MC,MD,ME,MK,MT," +
+            "MX,MY,NG,NL,NO,NZ,PE,PH,PK,PL,PT,QA," +
+            "RO,RS,RU,SA,SE,SG,SI,SK,SM,TH,TN,TR," +
+            "TW,UA,US,VA,VE,VN,XK,ZA";
+
+    private static final java.util.Map<String, String> PACK_CHARS = buildPackChars();
+
+    private static java.util.Map<String, String> buildPackChars() {
+        java.util.Map<String, String> map = new java.util.HashMap<>();
+        String[] codes = PACK_CODES.split(",");
+        for (int i = 0; i < codes.length; i++) {
+            map.put(codes[i], String.valueOf((char) (0xE800 + i)));
+        }
+        return map;
+    }
+
+    /**
+     * The single private-use character that the resource pack draws as this country's flag,
+     * or null if the pack has no flag for that code.
+     */
+    public static String packChar(String isoCode) {
+        if (isoCode == null) {
+            return null;
+        }
+        return PACK_CHARS.get(isoCode.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    /**
+     * Picks the right template for display.mode (PACK / EMOJI / TEXT) and fills it in.
+     * PACK falls back to the TEXT format for countries the pack has no flag for.
+     */
+    public static String render(org.bukkit.configuration.file.FileConfiguration cfg, CountryInfo info) {
+        String mode = cfg.getString("display.mode", "TEXT");
+        String template;
+        if ("PACK".equalsIgnoreCase(mode) && packChar(info.countryCode()) != null) {
+            template = cfg.getString("display.pack-format", "&f%flagchar%&r");
+        } else if ("EMOJI".equalsIgnoreCase(mode)) {
+            template = cfg.getString("display.emoji-format", "%emoji%");
+        } else {
+            template = cfg.getString("display.text-format", "&7[&b%code%&7]");
+        }
+        return format(template, info);
+    }
+
+    /**
+     * Replaces %code%, %country%, %emoji% and %flagchar% in a format template.
      */
     public static String format(String template, CountryInfo info) {
         if (template == null) {
@@ -37,6 +92,7 @@ public final class FlagUtil {
         return template
                 .replace("%code%", info.countryCode())
                 .replace("%country%", info.countryName())
-                .replace("%emoji%", toEmoji(info.countryCode()));
+                .replace("%emoji%", toEmoji(info.countryCode()))
+                .replace("%flagchar%", packChar(info.countryCode()) == null ? "" : packChar(info.countryCode()));
     }
 }

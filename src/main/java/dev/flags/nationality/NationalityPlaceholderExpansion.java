@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
  *   %nationalityflag_code%     -> raw 2-letter ISO code, e.g. "ID"
  *   %nationalityflag_country%  -> full country name, e.g. "Indonesia"
  *   %nationalityflag_emoji%    -> raw unicode flag sequence regardless of display.mode
+ *   %nationalityflag_flagchar% -> raw resource-pack flag character ("" if the pack has none)
  *
  * This is the recommended way to show the flag if you already run a tab-list /
  * nametag plugin (TAB, NametagEdit, Deluxe*, etc) — just drop one of the
@@ -61,13 +62,11 @@ public final class NationalityPlaceholderExpansion extends PlaceholderExpansion 
             case "code" -> info.countryCode();
             case "country" -> info.countryName();
             case "emoji" -> FlagUtil.toEmoji(info.countryCode());
-            case "flag" -> {
-                String mode = plugin.getConfig().getString("display.mode", "TEXT");
-                String template = "EMOJI".equalsIgnoreCase(mode)
-                        ? plugin.getConfig().getString("display.emoji-format", "%emoji%")
-                        : plugin.getConfig().getString("display.text-format", "&7[&b%code%&7]");
-                yield FlagUtil.format(template, info);
+            case "flagchar" -> {
+                String c = FlagUtil.packChar(info.countryCode());
+                yield c == null ? "" : c;
             }
+            case "flag" -> FlagUtil.render(plugin.getConfig(), info);
             default -> null;
         };
     }
