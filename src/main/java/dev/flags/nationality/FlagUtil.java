@@ -66,6 +66,18 @@ public final class FlagUtil {
     }
 
     /**
+     * English display name for a 2-letter code ("ID" -> "Indonesia"), or the code itself if unknown.
+     */
+    public static String countryName(String isoCode) {
+        if (isoCode == null || isoCode.length() != 2) {
+            return "Unknown";
+        }
+        String upper = isoCode.toUpperCase(java.util.Locale.ROOT);
+        String name = java.util.Locale.of("", upper).getDisplayCountry(java.util.Locale.ENGLISH);
+        return (name == null || name.isEmpty()) ? upper : name;
+    }
+
+    /**
      * Picks the right template for display.mode (PACK / EMOJI / TEXT) and fills it in.
      * PACK falls back to the TEXT format for countries the pack has no flag for.
      */

@@ -93,6 +93,10 @@ player's team membership at a time, and whichever applies last wins, so they'll 
 - `/nationalityflags reload` — reload config.yml.
 - `/nationalityflags lookup <player>` — show what was found for an online player.
 - `/nationalityflags refresh <player>` — force a fresh lookup, bypassing the cache.
+- `/nationalityflags set <player> <code>` — manually set a player's country (e.g. `set Steve ID`).
+  Saved in `country-overrides.yml`, survives restarts, and always beats the IP lookup. Use this
+  when geolocation is wrong (VPN, mobile carrier or ISP routing through another country).
+- `/nationalityflags clear <player>` — remove the manual country and go back to the IP lookup.
 
 Permission: `nationalityflags.admin` (defaults to `op`).
 

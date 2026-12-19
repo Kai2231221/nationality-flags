@@ -22,14 +22,20 @@ public final class CountryCache {
 
     private final Map<UUID, Entry> entries = new ConcurrentHashMap<>();
     private final File file;
+    private final File overrideFile;
     private final Logger logger;
+
+    /** Manually-set countries (admin command). These always beat the IP lookup. */
+    private final Map<UUID, String> overrides = new ConcurrentHashMap<>();
 
     public CountryCache(File dataFolder, Logger logger) {
         this.file = new File(dataFolder, "country-cache.yml");
+        this.overrideFile = new File(dataFolder, "country-overrides.yml");
         this.logger = logger;
     }
 
     public synchronized void load() {
+        loadOverrides();
         if (!file.exists()) {
             return;
         }
@@ -63,6 +69,51 @@ public final class CountryCache {
             yaml.save(file);
         } catch (IOException ex) {
             logger.log(Level.WARNING, "Could not save country-cache.yml", ex);
+        }
+    }
+
+    private void loadOverrides() {
+        if (!overrideFile.exists()) {
+            return;
+        }
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(overrideFile);
+        for (String key : yaml.getKeys(false)) {
+            try {
+                String code = yaml.getString(key, "");
+                if (code != null && code.length() == 2) {
+                    overrides.put(UUID.fromString(key), code.toUpperCase(java.util.Locale.ROOT));
+                }
+            } catch (IllegalArgumentException ignored) {
+                // malformed key, skip it
+            }
+        }
+    }
+
+    private synchronized void saveOverrides() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        for (Map.Entry<UUID, String> e : overrides.entrySet()) {
+            yaml.set(e.getKey().toString(), e.getValue());
+        }
+        try {
+            yaml.save(overrideFile);
+        } catch (IOException ex) {
+            logger.log(Level.WARNING, "Could not save country-overrides.yml", ex);
+        }
+    }
+
+    /** The manually-set country code for this player, or null if there is none. */
+    public String getOverride(UUID uuid) {
+        return overrides.get(uuid);
+    }
+
+    public void setOverride(UUID uuid, String code) {
+        overrides.put(uuid, code);
+        saveOverrides();
+    }
+
+    public void clearOverride(UUID uuid) {
+        if (overrides.remove(uuid) != null) {
+            saveOverrides();
         }
     }
 

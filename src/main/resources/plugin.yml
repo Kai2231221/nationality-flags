@@ -10,7 +10,7 @@ commands:
     description: Manage the NationalityFlags plugin.
     aliases: [natflags, flagcmd]
     permission: nationalityflags.admin
-    usage: "/<command> <reload|lookup <player>|refresh <player>>"
+    usage: "/<command> <reload|lookup <player>|refresh <player>|set <player> <code>|clear <player>>"
 permissions:
   nationalityflags.admin:
     description: Reload config and force re-lookups.

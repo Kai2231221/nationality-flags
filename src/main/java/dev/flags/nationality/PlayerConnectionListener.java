@@ -86,8 +86,36 @@ public final class PlayerConnectionListener implements Listener {
         return online.get(uuid);
     }
 
+    public boolean hasOverride(UUID uuid) {
+        return cache.getOverride(uuid) != null;
+    }
+
+    /** Manually sets a player's country (saved to disk, beats the IP lookup) and applies it right away. */
+    public void setOverride(Player target, String code) {
+        String upper = code.toUpperCase(java.util.Locale.ROOT);
+        cache.setOverride(target.getUniqueId(), upper);
+        CountryInfo info = CountryInfo.of(upper, FlagUtil.countryName(upper));
+        online.put(target.getUniqueId(), info);
+        applyStandalone(target, info);
+    }
+
+    /** Removes a manual country and goes back to the automatic IP lookup. */
+    public void clearOverride(Player target, Runnable onDone) {
+        cache.clearOverride(target.getUniqueId());
+        forceRefresh(target, onDone);
+    }
+
     /** Forces a fresh lookup regardless of cache/TTL — used by the admin command. */
     public void forceRefresh(Player player, Runnable onDone) {
+        String manual = cache.getOverride(player.getUniqueId());
+        if (manual != null) {
+            // A manual country is never replaced by a lookup; use /nationalityflags clear first.
+            CountryInfo info = CountryInfo.of(manual, FlagUtil.countryName(manual));
+            online.put(player.getUniqueId(), info);
+            applyStandalone(player, info);
+            onDone.run();
+            return;
+        }
         InetAddress address = player.getAddress() != null ? player.getAddress().getAddress() : null;
         if (address == null) {
             onDone.run();
@@ -107,6 +135,11 @@ public final class PlayerConnectionListener implements Listener {
     }
 
     private java.util.concurrent.CompletableFuture<CountryInfo> resolve(UUID uuid, InetAddress address) {
+        String manual = cache.getOverride(uuid);
+        if (manual != null) {
+            return java.util.concurrent.CompletableFuture.completedFuture(
+                    CountryInfo.of(manual, FlagUtil.countryName(manual)));
+        }
         String fallbackCode = plugin.getConfig().getString("geoip.fallback-code", "UN");
         String fallbackName = plugin.getConfig().getString("geoip.fallback-name", "Unknown");
 
