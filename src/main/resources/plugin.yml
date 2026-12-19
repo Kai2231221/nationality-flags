@@ -1,0 +1,17 @@
+name: NationalityFlags
+version: '${version}'
+main: dev.flags.nationality.NationalityFlagsPlugin
+api-version: '1.21'
+author: you
+description: Shows a player's country (from IP geolocation) as a flag/code next to their name.
+softdepend: [PlaceholderAPI]
+commands:
+  nationalityflags:
+    description: Manage the NationalityFlags plugin.
+    aliases: [natflags, flagcmd]
+    permission: nationalityflags.admin
+    usage: "/<command> <reload|lookup <player>|refresh <player>>"
+permissions:
+  nationalityflags.admin:
+    description: Reload config and force re-lookups.
+    default: op

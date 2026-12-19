@@ -1,0 +1,42 @@
+# NationalityFlags config
+
+geoip:
+  # %ip% is replaced with the player's address. Free tier of ip-api.com is HTTP only
+  # (no HTTPS) and capped around 45 requests/minute per server IP — the cache below
+  # is what keeps you under that on a populated server.
+  provider-url: "http://ip-api.com/json/%ip%?fields=status,countryCode,country,query"
+  timeout-ms: 4000
+  # How long a looked-up country is trusted before it's re-checked on a later join.
+  cache-days: 14
+  # Never geolocate loopback/LAN addresses (local testing, proxied/offline-mode servers
+  # behind a reverse proxy that strips the real IP, etc).
+  skip-private-ips: true
+  # Shown when a lookup fails, is skipped, or hasn't completed yet.
+  fallback-code: "UN"
+  fallback-name: "Unknown"
+
+display:
+  # TEXT  -> "[ID]" style tag, renders on every client with no extra setup.
+  # EMOJI -> an actual Unicode flag (regional-indicator pair). Vanilla Java Edition's
+  #          font does NOT render these as flag images — most players will see two
+  #          boxes/placeholder glyphs unless your server ships a resource pack that
+  #          maps flag codepoints to custom textures (this is how packs like the one
+  #          in your screenshot do it). Bedrock players via Geyser generally do see
+  #          real flag emoji.
+  # NONE  -> placeholders return country name/code only, no inline tag (useful if
+  #          you're building your own format string in TAB/Deluxe).
+  mode: TEXT
+  text-format: "&7[&b%code%&7]"
+  emoji-format: "%emoji%"
+
+# Only turn this on if you do NOT already have a nametag/tab-list plugin (TAB,
+# NametagEdit, etc). If you do, use the PlaceholderAPI placeholders instead and add
+# %nationalityflag_flag% to that plugin's own format — otherwise the two plugins will
+# fight over the same scoreboard team / tab-list name.
+standalone:
+  enabled: false
+  apply-nametag: true
+  apply-tablist: true
+  position: SUFFIX   # PREFIX or SUFFIX
+
+debug: false
